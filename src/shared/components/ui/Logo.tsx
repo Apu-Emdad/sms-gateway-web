@@ -1,8 +1,7 @@
 import { Group, Text } from '@mantine/core';
-import { IconShieldCheck } from '@tabler/icons-react';
+import { IconMessage } from '@tabler/icons-react';
 
-/** "App name" is a placeholder: rename it when you start a project from the starter. */
-export const APP_NAME = 'App name';
+export const APP_NAME = 'SMS Gateway';
 
 export const Logo = ({ color }: { color?: string }) => {
   return (
@@ -17,7 +16,7 @@ export const Logo = ({ color }: { color?: string }) => {
           color: '#fff',
         }}
       >
-        <IconShieldCheck size={16} />
+        <IconMessage size={16} />
       </Group>
       <Text fw={500} fz={16} c={color}>
         {APP_NAME}

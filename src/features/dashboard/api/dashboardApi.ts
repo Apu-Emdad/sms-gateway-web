@@ -1,14 +1,74 @@
+import dayjs from 'dayjs';
 import { axios } from '@/shared/api/interceptor';
 import type { Result } from '@/shared/api/types';
+import type {
+  AcceptedBatch,
+  AcceptedMessage,
+  Balance,
+  MessageDetail,
+  MessagesFiltersState,
+  MessagesList,
+  Quote,
+  SendMessageBody,
+} from '../types';
 
-type CountFilter = 'true' | 'false' | '';
+const IDEMPOTENCY_HEADER = 'Idempotency-Key';
+
+/**
+ * The API filters on created time with from <= createdAt < to, so "to" is the
+ * start of the day after the picked day. An empty value means no filter.
+ */
+const toDateRange = (from: string, to: string) => ({
+  from: from ? dayjs(from).startOf('day').toISOString() : '',
+  to: to ? dayjs(to).add(1, 'day').startOf('day').toISOString() : '',
+});
 
 export const dashboardApi = {
-  /** Asks for one user and reads `total`, so only the count travels. */
-  countUsers: async (isActive: CountFilter) =>
+  getBalance: async () =>
+    (await axios.get<Result<Balance>>('/v1/balance')).data.data,
+
+  getMessages: async ({ from, to, ...rest }: MessagesFiltersState) =>
     (
-      await axios.get<Result<{ total: number }>>('/users', {
-        params: { isActive, pageSize: 1 },
+      await axios.get<Result<MessagesList>>('/v1/messages', {
+        params: { ...rest, ...toDateRange(from, to) },
       })
-    ).data.data.total,
+    ).data.data,
+
+  getMessage: async (uid: string) =>
+    (await axios.get<Result<MessageDetail>>(`/v1/messages/${uid}`)).data.data,
+
+  getQuote: async (body: { to: string; text: string }) =>
+    (await axios.post<Result<Quote>>('/v1/messages/quote', body)).data.data,
+
+  sendMessage: async ({
+    body,
+    idempotencyKey,
+  }: {
+    body: SendMessageBody;
+    idempotencyKey: string;
+  }) =>
+    (
+      await axios.post<Result<AcceptedMessage>>('/v1/messages', body, {
+        headers: { [IDEMPOTENCY_HEADER]: idempotencyKey },
+      })
+    ).data,
+
+  sendBatch: async ({
+    messages,
+    idempotencyKey,
+  }: {
+    messages: SendMessageBody[];
+    idempotencyKey: string;
+  }) =>
+    (
+      await axios.post<Result<AcceptedBatch>>(
+        '/v1/messages/batch',
+        { messages },
+        { headers: { [IDEMPOTENCY_HEADER]: idempotencyKey } },
+      )
+    ).data,
+
+  /** null turns webhooks off */
+  setCallbackUrl: async (url: string | null) =>
+    (await axios.put<Result>('/v1/callback-url', { url })).data,
 };

@@ -1,87 +1,28 @@
-import baseAxios, { AxiosError, isAxiosError } from 'axios';
-import type { AuthPayload, Result } from './types';
-
-declare module 'axios' {
-  interface AxiosRequestConfig {
-    /** Don't try to refresh the access token when this request gets a 401. */
-    skipAuthRefresh?: boolean;
-    _retried?: boolean;
-  }
-}
+import baseAxios, { isAxiosError } from 'axios';
+import type { Result } from './types';
 
 export const API_URL: string =
-  import.meta.env.VITE_API_URL ?? 'http://localhost:5000/api';
+  import.meta.env.VITE_API_URL ?? 'http://localhost:5000';
 
-/** withCredentials sends the httpOnly refresh cookie to the API. */
-export const axios = baseAxios.create({
-  baseURL: API_URL,
-  withCredentials: true,
-});
+export const API_KEY_HEADER = 'X-API-Key';
 
-interface Handlers {
-  getToken: () => string | null;
-  onSession: (payload: AuthPayload) => void;
-  onLogout: () => void;
-}
+export const axios = baseAxios.create({ baseURL: API_URL });
 
-let handlers: Handlers = {
-  getToken: () => null,
-  onSession: () => {},
-  onLogout: () => {},
-};
+let getApiKey: () => string = () => '';
 
 /** Called once by the store, so this file doesn't import the store (no import cycle). */
-export const configureInterceptor = (next: Handlers) => {
-  handlers = next;
+export const configureInterceptor = (next: () => string) => {
+  getApiKey = next;
 };
 
-let refreshing: Promise<AuthPayload> | null = null;
-
-/**
- * Gets a new access token with the refresh cookie.
- *
- * The API rotates the refresh token and revokes every session if an old one is reused.
- * So parallel callers (React StrictMode, several 401s at once) share one request.
- */
-export const refreshSession = (): Promise<AuthPayload> => {
-  refreshing ??= axios
-    .post<Result<AuthPayload>>('/auth/refresh', null, { skipAuthRefresh: true })
-    .then((res) => {
-      handlers.onSession(res.data.data);
-      return res.data.data;
-    })
-    .finally(() => {
-      refreshing = null;
-    });
-  return refreshing;
-};
-
+/** Every route needs the chosen tenant's API key. */
 axios.interceptors.request.use((config) => {
-  const token = handlers.getToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  config.headers.set(API_KEY_HEADER, getApiKey());
   return config;
 });
 
-axios.interceptors.response.use(undefined, async (error: AxiosError) => {
-  const config = error.config;
-  if (
-    error.response?.status !== 401 ||
-    !config ||
-    config.skipAuthRefresh ||
-    config._retried
-  ) {
-    throw error;
-  }
-
-  config._retried = true;
-  try {
-    await refreshSession();
-  } catch {
-    handlers.onLogout();
-    throw error;
-  }
-  return axios(config);
-});
+/** The chosen tenant's API key, for requests made without axios (the live stream). */
+export const currentApiKey = () => getApiKey();
 
 /** The API's `message` for a failed request, or a fallback. */
 export const getErrorMessage = (
@@ -92,4 +33,16 @@ export const getErrorMessage = (
     return error.response?.data?.message ?? 'Could not reach the server';
   }
   return fallback;
+};
+
+/**
+ * The details of a failed request: the validation errors the API lists in `data`,
+ * e.g. "messages.1.to must be an E.164 phone number".
+ */
+export const getErrorDetails = (error: unknown): string[] => {
+  if (isAxiosError<Result>(error)) {
+    const data = error.response?.data?.data;
+    if (Array.isArray(data)) return data.map(String);
+  }
+  return [];
 };

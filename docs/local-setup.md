@@ -2,12 +2,13 @@
 
 ## What runs where
 
-| Service | Address                     | Started by                                  |
-| ------- | --------------------------- | ------------------------------------------- |
-| Web     | `http://localhost:5001`     | `yarn dev`, or `docker compose up --build`  |
-| API     | `http://localhost:5000/api` | `nestjs-starter-pack` (`docker compose up`) |
+| Service      | Address                 | Started by                                        |
+| ------------ | ----------------------- | ------------------------------------------------- |
+| Dashboard    | `http://localhost:5001` | `yarn dev`, or `docker compose up --build`        |
+| API          | `http://localhost:5000` | `sms-gateway-nest-backend` (`yarn dev` or Docker) |
+| Mock carrier | `http://localhost:5002` | `sms-gateway-nest-backend`                        |
 
-Use one of `yarn dev` and `docker compose` at a time, since both use port 5001.
+Use one of `yarn dev` and `docker compose` at a time, since both use port 5001. The worker must run too, or messages stay `ACCEPTED`.
 
 ## Run with Docker
 
@@ -16,9 +17,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The image is built with `VITE_API_URL` from `.env`. Change it, then run `docker compose up --build` again.
-
-The Docker image serves the built app with `vite preview`. That is fine for demos and local runs. For production, serve the `dist/` folder with Nginx or a CDN.
+The image is built with `VITE_API_URL` from `.env`. Change it, then run `docker compose up --build` again. The image serves the built app with `vite preview`, which is fine for local runs and demos.
 
 ## Run for development
 
@@ -29,12 +28,10 @@ cp .env.example .env
 yarn dev
 ```
 
-## Cookies and CORS
+## CORS
 
-The API sends the refresh token as an `httpOnly` cookie with `sameSite: strict` on the `/api/auth` path. This works when the web app and the API are on the same site, such as `localhost:5001` and `localhost:5000`, or `app.example.com` and `api.example.com`.
+The API allows requests only from its `WEB_ORIGIN`, which must match the dashboard's address exactly (`http://localhost:5001`).
 
-The API's `WEB_ORIGIN` must match the web app's address exactly, or the browser blocks the requests. The Axios client sends cookies with `withCredentials: true`.
+## Watching a load run
 
-## Tests
-
-`yarn test` runs everything without a backend. MSW fakes the API in `src/test/handlers.ts`. A test can replace a response with `server.use(...)`.
+Start the dashboard, then run `yarn load-test` in the backend. Pick ShopFast to watch the campaign drain, or Acme Bank to watch the OTPs. The counts and the list refresh once a second while the live feed shows each change.

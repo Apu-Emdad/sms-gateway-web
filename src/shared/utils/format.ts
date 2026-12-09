@@ -22,3 +22,19 @@ export const getAvatarGradient = (name: string): string => {
   const [from, to] = AVATAR_GRADIENTS[sum % AVATAR_GRADIENTS.length];
   return `linear-gradient(135deg, ${from}, ${to})`;
 };
+
+/** Money is stored in minor units: 35 is 0.35 */
+export const formatMoney = (minor: number): string => {
+  return (minor / 100).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
+};
+
+export const formatTime = (value: string | Date): string => {
+  return dayjs(value).format('HH:mm:ss.SSS');
+};
+
+export const formatDateTime = (value: string | Date): string => {
+  return dayjs(value).format('DD MMM, HH:mm:ss');
+};

@@ -10,26 +10,22 @@ import {
   REHYDRATE,
 } from 'redux-persist';
 import storage from 'redux-persist/es/storage';
-import authReducer, {
-  clearSession,
-  setSession,
-} from '@/features/auth/store/authSlice';
+import streamReducer from '@/features/dashboard/store/streamSlice';
+import tenantReducer from '@/features/tenant/store/tenantSlice';
 import { configureInterceptor } from '@/shared/api/interceptor';
 
-const rootReducer = combineReducers({ auth: authReducer });
+const rootReducer = combineReducers({
+  tenant: tenantReducer,
+  stream: streamReducer,
+});
 
-/** Saves the session (user and access token) in localStorage, so a page reload keeps it. */
+/** Saves the chosen tenant in localStorage, so a page reload keeps it. */
 const persistedReducer = persistReducer(
-  { key: 'root', storage, whitelist: ['auth'] },
+  { key: 'root', storage, whitelist: ['tenant'] },
   rootReducer,
 );
 
 export type RootState = ReturnType<typeof rootReducer>;
-
-/** Store without localStorage, for tests. */
-export const makeStore = (preloadedState?: Partial<RootState>) => {
-  return configureStore({ reducer: rootReducer, preloadedState });
-};
 
 export const store = configureStore({
   reducer: persistedReducer,
@@ -45,8 +41,4 @@ export const persistor = persistStore(store);
 export type AppStore = typeof store;
 export type AppDispatch = AppStore['dispatch'];
 
-configureInterceptor({
-  getToken: () => store.getState().auth.accessToken,
-  onSession: (payload) => store.dispatch(setSession(payload)),
-  onLogout: () => store.dispatch(clearSession()),
-});
+configureInterceptor(() => store.getState().tenant.apiKey);

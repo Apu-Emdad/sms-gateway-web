@@ -1,65 +1,40 @@
 # Architecture
 
-## Folder rules
+## Folders
 
-- `features/<name>/` holds everything for one business area: `api`, `components`, `pages`, `schemas`, and `store` if it needs Redux state. Create a sub-folder only when it has a file.
-- `shared/` holds code used by more than one feature. A feature may import from `shared/` and `theme/`. `shared/` never imports from `features/`, and features don't import each other.
-- A component used by one feature stays in that feature's `components/`. Move it to `shared/components/ui/` (or `layout/`) when a second feature needs it.
-- Tests sit next to the code (`LoginForm.test.tsx`). `src/test/` holds only the shared setup.
-- Route paths live in `shared/constants/routes.ts`, so there are no path strings spread around.
+| Folder                | What it holds                                                                |
+| --------------------- | ---------------------------------------------------------------------------- |
+| `app/`                | The app shell: providers, the Redux store, the layout and the header         |
+| `features/dashboard/` | The dashboard page, its cards, the API calls, the live stream and the types  |
+| `features/tenant/`    | The tenant picker and the slice that holds the chosen API key                |
+| `shared/`             | Code used by more than one feature: the Axios client, UI states, form fields |
+| `theme/`              | The Mantine theme and global CSS                                             |
 
-## Auth flow
+- `shared/` never imports from `features/`, and features don't import each other. `app/` puts them together.
+- A component used by one feature stays in that feature's `components/`.
 
-1. **Login or register:** the API returns the user and an access token in `data`, and sets the refresh token as an `httpOnly` cookie. The token and user go in the Redux `auth` slice. Nothing is stored in `localStorage`.
-2. **Page load:** `AuthBootstrap` (in `app/App.tsx`) calls `POST /auth/refresh`. The cookie, if valid, restores the session. Until it finishes, `auth.status` is `loading` and the guards show a loader.
-3. **Requests:** the Axios instance (`shared/api/interceptor.ts`) adds `Authorization: Bearer <token>`.
-4. **Expired token:** a `401` triggers one refresh, then the request is retried. If the refresh fails, the session is cleared and the user goes to the login page.
-5. **One refresh at a time:** the API rotates the refresh token and revokes all sessions if an old one is reused. So `refreshSession()` shares one request between callers, such as React StrictMode or several parallel `401`s.
-6. **Logout:** `POST /auth/logout`, then the session and the query cache are cleared, even if the call fails.
+## Requests
 
-Guards in `features/auth/guards/guards.tsx` only hide UI. The API guards its routes.
+1. `shared/api/interceptor.ts` holds the Axios client. Its base URL is `VITE_API_URL`.
+2. Every request gets the chosen tenant's key in `X-API-Key`. The store passes a getter to the client once, so the client doesn't import the store.
+3. Errors use the API's shape: `message` is shown, and validation errors listed in `data` (for example `messages.1.to must be an E.164 phone number`) are shown under it.
+4. Changing the tenant clears the query cache, so every card loads the new tenant's data.
 
-## Forms
+## Live stream
 
-Forms use React Hook Form with a Zod schema. Fields come from `shared/components/ui/FormFields.tsx` and read the form from `<FormProvider>`, so a field needs only a `name`:
+`features/dashboard/hooks/useStatusStream.ts` runs once, in the layout.
 
-```tsx
-const methods = useForm<UserValues>({ resolver: zodResolver(userSchema) });
+1. It reads `GET /v1/stream` with `fetch`, since `EventSource` can't send the `X-API-Key` header, and splits the Server-Sent Events by blank lines.
+2. `ready` marks the stream Live. Each `status` event goes to the live feed (the `stream` slice keeps the latest 50).
+3. A status event refreshes that message's detail at once, and the counts and the message list at most once a second, so a load run doesn't flood the API.
+4. When the stream drops, the badge shows Offline and it reconnects after 5 s. A new tenant starts a new stream.
 
-<FormProvider {...methods}>
-  <form onSubmit={methods.handleSubmit(onSubmit)}>
-    <FormTextInput name="userName" label="User name" />
-    <FormSelect name="role" label="Role" data={roles} />
-    <FormSwitch name="isActive" label="Active" />
-    <Button type="submit">Save</Button>
-  </form>
-</FormProvider>;
-```
+## Sending
 
-- **Text inputs** (`FormTextInput`, `FormPasswordInput`, `FormTextarea`) use `register`, so typing doesn't re-render the form.
-- **Other inputs** (`FormSelect`, `FormMultiSelect`, `FormNumberInput`, `FormDateInput`, `FormCheckbox`, `FormSwitch`, `FormRadioGroup`) use `useController` inside the field. You never write `Controller` in a form.
-- **Schemas** go in `features/<name>/schemas/`. Use `z.infer` for the form's type, and copy the API's validation rules so both agree.
-- **Dependent dropdowns:** read the first value with `useWatch`, and clear the second with `setValue` in `FormSelect`'s `onValueChange`.
+- **Single:** React Hook Form with a Zod schema that copies the API's rules. The quote is fetched 300 ms after typing stops.
+- **Batch:** the CSV is parsed in the browser (quoted fields may hold commas). Rows with a missing field are listed before sending; the API checks every field again.
+- **Idempotency:** each form keeps one `Idempotency-Key` until a send succeeds, so a double click or a retry after an error never sends twice. Changing a batch makes a new key.
 
-## Server data
+## Field names
 
-Lists and details use TanStack Query. A feature's `api/` file has plain Axios calls that return `data`. Pages and components call `useQuery` and `useMutation` directly with those calls, so there are no wrapper hooks. Mutations show the API's `message` in a toast and invalidate the list.
-
-List pages (see `features/users/pages/UsersPage.tsx`) follow one pattern:
-
-- One `filters` state object holds the search text, filters and page. The refresh button resets them and refetches the list.
-- A `<XFilters filters setFilters />` component owns the filter UI and its handlers.
-- The page owns the query, the table, the mutations and the modals.
-- Table columns come from `getTableHeaders()` at the bottom of the file, with no fixed widths.
-
-## Adding a feature
-
-1. Create `src/features/<name>/` with `api/`, `components/` and `pages/`.
-2. Add the API calls in `api/`, and call them with `useQuery` or `useMutation` in the page.
-3. Add a route in `src/app/router.tsx`. Put it under `RequireRole` if only some roles may see it.
-4. Add a link in `src/shared/components/layout/Sidebar.tsx`.
-5. Write a test next to the page, using `renderRoutes` from `src/test/utils.tsx` and MSW handlers.
-
-## Theme
-
-`src/theme/theme.ts` has the brand color scale, dark surfaces, fonts, radius and the brand gradient. `cssVariablesResolver` sets the page and surface colors for light and dark. Mantine keeps the user's light/dark choice in `localStorage`.
+The NestJS API returns camelCase (`clientRef`, `openingBalance`). Request bodies and query params use the API's snake_case names (`client_ref`). All types are in `features/dashboard/types.ts`.
