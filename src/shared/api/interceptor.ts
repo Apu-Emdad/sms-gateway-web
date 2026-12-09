@@ -21,9 +21,6 @@ axios.interceptors.request.use((config) => {
   return config;
 });
 
-/** The chosen tenant's API key, for requests made without axios (the live stream). */
-export const currentApiKey = () => getApiKey();
-
 /** The API's `message` for a failed request, or a fallback. */
 export const getErrorMessage = (
   error: unknown,
@@ -45,4 +42,9 @@ export const getErrorDetails = (error: unknown): string[] => {
     if (Array.isArray(data)) return data.map(String);
   }
   return [];
+};
+
+/** The first validation error, or the API's message: for errors shown in one line. */
+export const getFirstError = (error: unknown): string => {
+  return getErrorDetails(error)[0] ?? getErrorMessage(error);
 };

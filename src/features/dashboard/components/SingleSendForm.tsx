@@ -1,19 +1,21 @@
-import { Alert, Button, Group, List, SimpleGrid, Text } from '@mantine/core';
+import { Button, Group, SimpleGrid, Text } from '@mantine/core';
 import { useDebouncedValue } from '@mantine/hooks';
 import { notifications } from '@mantine/notifications';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { FormProvider, useForm, useWatch } from 'react-hook-form';
-import { getErrorDetails, getErrorMessage } from '@/shared/api/interceptor';
+import { getFirstError } from '@/shared/api/interceptor';
 import { FormTextarea, FormTextInput } from '@/shared/components/ui/FormFields';
 import { formatMoney } from '@/shared/utils/format';
-import { dashboardApi } from '../api/dashboardApi';
+import { dashboardApi, refreshBalanceAndMessages } from '../api/dashboardApi';
 import {
   sendMessageSchema,
   type SendMessageValues,
 } from '../schemas/sendMessage.schema';
+import type { Quote } from '../types';
 import { newIdempotencyKey } from '../utils/idempotency';
+import { ApiErrorAlert } from './ApiErrorAlert';
 
 const DEFAULT_VALUES: SendMessageValues = {
   to: '+8801711000001',
@@ -21,8 +23,6 @@ const DEFAULT_VALUES: SendMessageValues = {
   text: 'Your OTP is 123456',
   client_ref: '',
 };
-
-const E164 = /^\+[1-9]\d{7,14}$/;
 
 /**
  * One test SMS. The price preview comes from POST /v1/messages/quote while typing.
@@ -40,8 +40,7 @@ export const SingleSendForm = () => {
         color: 'green',
         message: `${result.message}: ${result.data.uid}`,
       });
-      void queryClient.invalidateQueries({ queryKey: ['balance'] });
-      void queryClient.invalidateQueries({ queryKey: ['messages'] });
+      refreshBalanceAndMessages(queryClient);
     },
   });
 
@@ -53,8 +52,14 @@ export const SingleSendForm = () => {
   });
 
   const [to, text] = useWatch({ control: form.control, name: ['to', 'text'] });
-  const [quoteInput] = useDebouncedValue({ to, text }, 300);
-  const canQuote = E164.test(quoteInput.to) && quoteInput.text.length > 0;
+  // Strings, not an object: a new object each render would restart the debounce forever
+  const [quoteTo] = useDebouncedValue(to, 300);
+  const [quoteText] = useDebouncedValue(text, 300);
+  const quoteInput = { to: quoteTo, text: quoteText };
+  // Same number rule as the form
+  const canQuote =
+    sendMessageSchema.shape.to.safeParse(quoteTo).success &&
+    quoteText.length > 0;
 
   const quote = useQuery({
     queryKey: ['quote', quoteInput],
@@ -69,8 +74,6 @@ export const SingleSendForm = () => {
       idempotencyKey,
     });
   };
-
-  const errorDetails = getErrorDetails(send.error);
 
   return (
     <FormProvider {...form}>
@@ -90,23 +93,10 @@ export const SingleSendForm = () => {
           canQuote={canQuote}
           isFetching={quote.isFetching}
           error={quote.error}
-          encoding={quote.data?.encoding}
-          units={quote.data?.units}
-          segments={quote.data?.segments}
-          price={quote.data?.price}
+          quote={quote.data}
         />
 
-        {send.error && (
-          <Alert color="red" mb="sm" title={getErrorMessage(send.error)}>
-            {errorDetails.length > 0 && (
-              <List size="sm">
-                {errorDetails.map((detail) => (
-                  <List.Item key={detail}>{detail}</List.Item>
-                ))}
-              </List>
-            )}
-          </Alert>
-        )}
+        <ApiErrorAlert error={send.error} />
 
         <Group gap="sm">
           <Button type="submit" loading={send.isPending}>
@@ -122,20 +112,14 @@ interface QuotePreviewProps {
   canQuote: boolean;
   isFetching: boolean;
   error: unknown;
-  encoding?: string;
-  units?: number;
-  segments?: number;
-  price?: number;
+  quote?: Quote;
 }
 
 const QuotePreview = ({
   canQuote,
   isFetching,
   error,
-  encoding,
-  units,
-  segments,
-  price,
+  quote,
 }: QuotePreviewProps) => {
   if (!canQuote) {
     return (
@@ -147,11 +131,11 @@ const QuotePreview = ({
   if (error) {
     return (
       <Text size="xs" c="red" my="sm">
-        {getErrorDetails(error)[0] ?? getErrorMessage(error)}
+        {getFirstError(error)}
       </Text>
     );
   }
-  if (price === undefined) {
+  if (!quote) {
     return (
       <Text size="xs" c="dimmed" my="sm">
         Calculating price…
@@ -161,16 +145,16 @@ const QuotePreview = ({
   return (
     <Group gap="lg" my="sm" opacity={isFetching ? 0.6 : 1}>
       <Text size="xs" c="dimmed">
-        Encoding <b>{encoding}</b>
+        Encoding <b>{quote.encoding}</b>
       </Text>
       <Text size="xs" c="dimmed">
-        Units <b>{units}</b>
+        Units <b>{quote.units}</b>
       </Text>
       <Text size="xs" c="dimmed">
-        Segments <b>{segments}</b>
+        Segments <b>{quote.segments}</b>
       </Text>
       <Text size="xs" c="dimmed">
-        Price <b>{formatMoney(price)}</b>
+        Price <b>{formatMoney(quote.price)}</b>
       </Text>
     </Group>
   );

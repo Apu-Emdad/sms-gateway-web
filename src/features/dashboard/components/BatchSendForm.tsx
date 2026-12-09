@@ -11,11 +11,11 @@ import { notifications } from '@mantine/notifications';
 import { IconUpload } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { getErrorDetails, getErrorMessage } from '@/shared/api/interceptor';
 import { formatMoney } from '@/shared/utils/format';
-import { dashboardApi } from '../api/dashboardApi';
+import { dashboardApi, refreshBalanceAndMessages } from '../api/dashboardApi';
 import { MAX_BATCH_ROWS, parseBatchCsv } from '../utils/csv';
 import { newIdempotencyKey } from '../utils/idempotency';
+import { ApiErrorAlert } from './ApiErrorAlert';
 
 const SAMPLE = `+8801711000001,ACME,Sale ends tonight,camp-1
 +8801711000002,ACME,Sale ends tonight,camp-1
@@ -35,21 +35,24 @@ const SAMPLE = `+8801711000001,ACME,Sale ends tonight,camp-1
 export const BatchSendForm = () => {
   const queryClient = useQueryClient();
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
+  // Parsed when the text changes, not on every render
   const [csv, setCsv] = useState(SAMPLE);
-  const { messages, errors } = parseBatchCsv(csv);
+  const [{ messages, errors }, setParsed] = useState(() =>
+    parseBatchCsv(SAMPLE),
+  );
 
   const send = useMutation({
     mutationFn: dashboardApi.sendBatch,
     onSuccess: (result) => {
       setIdempotencyKey(newIdempotencyKey());
       notifications.show({ color: 'green', message: result.message });
-      void queryClient.invalidateQueries({ queryKey: ['balance'] });
-      void queryClient.invalidateQueries({ queryKey: ['messages'] });
+      refreshBalanceAndMessages(queryClient);
     },
   });
 
   const handleCsvChange = (value: string) => {
     setCsv(value);
+    setParsed(parseBatchCsv(value));
     // A changed batch is a new request
     setIdempotencyKey(newIdempotencyKey());
     send.reset();
@@ -58,8 +61,6 @@ export const BatchSendForm = () => {
   const handleFile = async (file: File | null) => {
     if (file) handleCsvChange(await file.text());
   };
-
-  const errorDetails = getErrorDetails(send.error);
 
   return (
     <div>
@@ -126,17 +127,7 @@ export const BatchSendForm = () => {
         </Alert>
       )}
 
-      {send.error && (
-        <Alert color="red" mb="sm" title={getErrorMessage(send.error)}>
-          {errorDetails.length > 0 && (
-            <List size="sm">
-              {errorDetails.slice(0, 5).map((detail) => (
-                <List.Item key={detail}>{detail}</List.Item>
-              ))}
-            </List>
-          )}
-        </Alert>
-      )}
+      <ApiErrorAlert error={send.error} />
 
       <Group gap="sm">
         <Button

@@ -1,3 +1,4 @@
+import { queryOptions, type QueryClient } from '@tanstack/react-query';
 import dayjs from 'dayjs';
 import { axios } from '@/shared/api/interceptor';
 import type { Result } from '@/shared/api/types';
@@ -76,4 +77,16 @@ export const dashboardApi = {
         { url },
       )
     ).data,
+};
+
+/** Shared by the counts and the webhook card, so both read one cached request. */
+export const balanceQuery = queryOptions({
+  queryKey: ['balance'],
+  queryFn: dashboardApi.getBalance,
+});
+
+/** After a send or a status change: the counts and the message list are out of date. */
+export const refreshBalanceAndMessages = (queryClient: QueryClient) => {
+  void queryClient.invalidateQueries({ queryKey: balanceQuery.queryKey });
+  void queryClient.invalidateQueries({ queryKey: ['messages'] });
 };

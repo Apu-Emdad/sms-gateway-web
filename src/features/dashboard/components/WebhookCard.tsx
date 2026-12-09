@@ -11,10 +11,9 @@ import {
 import { notifications } from '@mantine/notifications';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { useAppSelector } from '@/app/store/hooks';
-import { getErrorDetails, getErrorMessage } from '@/shared/api/interceptor';
+import { getErrorMessage, getFirstError } from '@/shared/api/interceptor';
 import { ErrorState } from '@/shared/components/ui/ErrorState';
-import { dashboardApi } from '../api/dashboardApi';
+import { balanceQuery, dashboardApi } from '../api/dashboardApi';
 import type { Balance } from '../types';
 
 // The mock carrier's webhook receiver, which logs each call
@@ -25,11 +24,15 @@ const DEFAULT_CALLBACK_URL = 'http://localhost:5002/tenant-webhook';
  * on, and lets the tenant save a URL or turn webhooks off.
  */
 export const WebhookCard = () => {
-  const apiKey = useAppSelector((state) => state.tenant.apiKey);
-  const { data, isPending, error, refetch } = useQuery({
-    queryKey: ['balance'],
-    queryFn: dashboardApi.getBalance,
-  });
+  const { data, isPending, error, refetch } = useQuery(balanceQuery);
+
+  const renderBody = () => {
+    if (error) {
+      return <ErrorState message={getErrorMessage(error)} onRetry={refetch} />;
+    }
+    if (isPending) return <Skeleton h={90} />;
+    return <WebhookForm savedUrl={data.callbackUrl} />;
+  };
 
   return (
     <Card withBorder padding="lg">
@@ -43,14 +46,7 @@ export const WebhookCard = () => {
           </Badge>
         )}
       </Group>
-      {error ? (
-        <ErrorState message={getErrorMessage(error)} onRetry={refetch} />
-      ) : isPending ? (
-        <Skeleton h={90} />
-      ) : (
-        // A new tenant starts the form again with its own saved URL
-        <WebhookForm key={apiKey} savedUrl={data.callbackUrl} />
-      )}
+      {renderBody()}
     </Card>
   );
 };
@@ -69,16 +65,14 @@ const WebhookForm = ({ savedUrl }: { savedUrl: string | null }) => {
       notifications.show({ color: 'green', message: result.message });
       // The response has the new URL, so the cached balance is updated without a refetch
       queryClient.setQueryData<Balance>(
-        ['balance'],
+        balanceQuery.queryKey,
         (balance) =>
           balance && { ...balance, callbackUrl: result.data.callbackUrl },
       );
     },
   });
 
-  const error = save.error
-    ? (getErrorDetails(save.error)[0] ?? getErrorMessage(save.error))
-    : null;
+  const error = save.error ? getFirstError(save.error) : null;
 
   return (
     <>

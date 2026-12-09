@@ -52,6 +52,8 @@ export const MessagesFilters = ({ filters, setFilters }: Props) => {
   };
 
   const handleRefresh = () => {
+    // A client ref still waiting to apply would bring the old filter back
+    applyClientRef.cancel();
     setClientRefText('');
     setFilters(EMPTY_FILTERS);
     // Refetches only when the filters were already empty; otherwise the new filters load the list.

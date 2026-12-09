@@ -24,13 +24,17 @@ const streamSlice = createSlice({
     setConnection: (state, action: PayloadAction<StreamConnection>) => {
       state.connection = action.payload;
     },
-    // A new status replaces the message's row and moves it to the top
-    addEvent: (state, action: PayloadAction<StatusChange>) => {
-      state.events = state.events.filter(
-        (event) => event.uid !== action.payload.uid,
-      );
-      state.events.unshift(action.payload);
-      if (state.events.length > MAX_EVENTS) state.events.pop();
+    /**
+     * Changes in the order they arrived. A new status replaces the message's row
+     * and moves it to the top.
+     */
+    addEvents: (state, action: PayloadAction<StatusChange[]>) => {
+      const latest = new Map<string, StatusChange>();
+      for (const change of [...action.payload].reverse()) {
+        if (!latest.has(change.uid)) latest.set(change.uid, change);
+      }
+      const kept = state.events.filter((event) => !latest.has(event.uid));
+      state.events = [...latest.values(), ...kept].slice(0, MAX_EVENTS);
     },
     clearEvents: (state) => {
       state.events = [];
@@ -38,5 +42,5 @@ const streamSlice = createSlice({
   },
 });
 
-export const { setConnection, addEvent, clearEvents } = streamSlice.actions;
+export const { setConnection, addEvents, clearEvents } = streamSlice.actions;
 export default streamSlice.reducer;
