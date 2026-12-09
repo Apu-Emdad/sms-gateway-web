@@ -32,21 +32,6 @@ const E164 = /^\+[1-9]\d{7,14}$/;
 export const SingleSendForm = () => {
   const queryClient = useQueryClient();
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
-  const form = useForm<SendMessageValues>({
-    resolver: zodResolver(sendMessageSchema),
-    defaultValues: DEFAULT_VALUES,
-  });
-
-  const [to, text] = useWatch({ control: form.control, name: ['to', 'text'] });
-  const [quoteInput] = useDebouncedValue({ to, text }, 300);
-  const canQuote = E164.test(quoteInput.to) && quoteInput.text.length > 0;
-
-  const quote = useQuery({
-    queryKey: ['quote', quoteInput],
-    queryFn: () => dashboardApi.getQuote(quoteInput),
-    enabled: canQuote,
-  });
-
   const send = useMutation({
     mutationFn: dashboardApi.sendMessage,
     onSuccess: (result) => {
@@ -58,6 +43,23 @@ export const SingleSendForm = () => {
       void queryClient.invalidateQueries({ queryKey: ['balance'] });
       void queryClient.invalidateQueries({ queryKey: ['messages'] });
     },
+  });
+
+  const form = useForm<SendMessageValues>({
+    resolver: zodResolver(sendMessageSchema),
+    defaultValues: DEFAULT_VALUES,
+    // Every input is disabled while the message is being sent
+    disabled: send.isPending,
+  });
+
+  const [to, text] = useWatch({ control: form.control, name: ['to', 'text'] });
+  const [quoteInput] = useDebouncedValue({ to, text }, 300);
+  const canQuote = E164.test(quoteInput.to) && quoteInput.text.length > 0;
+
+  const quote = useQuery({
+    queryKey: ['quote', quoteInput],
+    queryFn: () => dashboardApi.getQuote(quoteInput),
+    enabled: canQuote,
   });
 
   const handleSubmit = (values: SendMessageValues) => {
@@ -110,9 +112,6 @@ export const SingleSendForm = () => {
           <Button type="submit" loading={send.isPending}>
             Send
           </Button>
-          <Text size="xs" c="dimmed">
-            An Idempotency-Key is added for you, so a double click sends once.
-          </Text>
         </Group>
       </form>
     </FormProvider>

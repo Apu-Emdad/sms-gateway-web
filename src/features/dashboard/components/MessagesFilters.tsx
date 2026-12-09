@@ -18,7 +18,7 @@ export const EMPTY_FILTERS: MessagesFiltersState = {
   from: '',
   to: '',
   page: 1,
-  limit: 10,
+  limit: 20,
 };
 
 export const MessagesFilters = ({ filters, setFilters }: Props) => {

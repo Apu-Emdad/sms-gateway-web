@@ -70,5 +70,10 @@ export const dashboardApi = {
 
   /** null turns webhooks off */
   setCallbackUrl: async (url: string | null) =>
-    (await axios.put<Result>('/v1/callback-url', { url })).data,
+    (
+      await axios.put<Result<{ callbackUrl: string | null }>>(
+        '/v1/callback-url',
+        { url },
+      )
+    ).data,
 };

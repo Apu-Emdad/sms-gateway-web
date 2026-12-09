@@ -1,23 +1,26 @@
 import {
-  Card,
   Group,
+  Modal,
   SimpleGrid,
   Skeleton,
   Stack,
   Text,
   Timeline,
-  Title,
 } from '@mantine/core';
 import { useQuery } from '@tanstack/react-query';
 import { getErrorMessage } from '@/shared/api/interceptor';
-import { EmptyState } from '@/shared/components/ui/EmptyState';
 import { ErrorState } from '@/shared/components/ui/ErrorState';
 import { formatMoney, formatTime } from '@/shared/utils/format';
 import { dashboardApi } from '../api/dashboardApi';
 import { StatusBadge } from './StatusBadge';
 
-/** One message with its full event history, oldest event first. */
-export const MessageDetailCard = ({ uid }: { uid: string | null }) => {
+interface Props {
+  uid: string | null;
+  onClose: () => void;
+}
+
+/** One message with its full event history, oldest event first. Open while a uid is set. */
+export const MessageDetailModal = ({ uid, onClose }: Props) => {
   const { data, isPending, error, refetch } = useQuery({
     queryKey: ['message', uid],
     queryFn: () => dashboardApi.getMessage(uid ?? ''),
@@ -25,21 +28,20 @@ export const MessageDetailCard = ({ uid }: { uid: string | null }) => {
   });
 
   return (
-    <Card withBorder padding="lg">
-      <Title order={3} fz={16} mb="sm">
-        Message{' '}
-        {uid && (
+    <Modal
+      opened={!!uid}
+      onClose={onClose}
+      size="lg"
+      title={
+        <Text fw={600}>
+          Message{' '}
           <Text span ff="monospace" fz={13} c="dimmed">
             {uid}
           </Text>
-        )}
-      </Title>
-      {!uid ? (
-        <EmptyState
-          title="No message selected"
-          description="Pick a message in the list or the live feed to see its full event history."
-        />
-      ) : error ? (
+        </Text>
+      }
+    >
+      {error ? (
         <ErrorState message={getErrorMessage(error)} onRetry={refetch} />
       ) : isPending ? (
         <Stack gap="xs">
@@ -96,7 +98,7 @@ export const MessageDetailCard = ({ uid }: { uid: string | null }) => {
           </Timeline>
         </>
       )}
-    </Card>
+    </Modal>
   );
 };
 

@@ -50,6 +50,8 @@ export interface Balance {
   name: string;
   balance: number;
   openingBalance: number;
+  /** null when webhooks are off */
+  callbackUrl: string | null;
   counts: Record<MessageStatus, number>;
 }
 
@@ -86,6 +88,8 @@ export interface SendMessageBody {
 /** One live status change from GET /v1/stream */
 export interface StatusChange {
   uid: string;
+  to: string;
+  text: string;
   status: MessageStatus;
   at: string;
 }

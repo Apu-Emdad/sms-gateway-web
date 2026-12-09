@@ -8,7 +8,7 @@ import {
 import { formatDateTime, formatMoney } from '@/shared/utils/format';
 import { dashboardApi } from '../api/dashboardApi';
 import { LiveFeedCard } from '../components/LiveFeedCard';
-import { MessageDetailCard } from '../components/MessageDetailCard';
+import { MessageDetailModal } from '../components/MessageDetailModal';
 import { EMPTY_FILTERS, MessagesFilters } from '../components/MessagesFilters';
 import { SendCard } from '../components/SendCard';
 import { StatCards } from '../components/StatCards';
@@ -34,7 +34,6 @@ export const DashboardPage = () => {
         <Title order={2} fz={22}>
           Dashboard
         </Title>
-        <Text c="dimmed">Balance, messages and live delivery status</Text>
       </div>
 
       <StatCards />
@@ -76,12 +75,16 @@ export const DashboardPage = () => {
 
         <Grid.Col span={{ base: 12, lg: 4 }}>
           <Stack gap="md">
-            <MessageDetailCard uid={selectedUid} />
             <LiveFeedCard onSelect={setSelectedUid} />
             <WebhookCard />
           </Stack>
         </Grid.Col>
       </Grid>
+
+      <MessageDetailModal
+        uid={selectedUid}
+        onClose={() => setSelectedUid(null)}
+      />
     </Stack>
   );
 };

@@ -25,7 +25,7 @@
 `features/dashboard/hooks/useStatusStream.ts` runs once, in the layout.
 
 1. It reads `GET /v1/stream` with `fetch`, since `EventSource` can't send the `X-API-Key` header, and splits the Server-Sent Events by blank lines.
-2. `ready` marks the stream Live. Each `status` event goes to the live feed (the `stream` slice keeps the latest 50).
+2. `ready` marks the stream Live. Each `status` event (`uid`, `to`, `text`, `status`, `at`) goes to the live feed. The `stream` slice keeps one row per message: a new status replaces the row and moves it to the top, up to 50 messages.
 3. A status event refreshes that message's detail at once, and the counts and the message list at most once a second, so a load run doesn't flood the API.
 4. When the stream drops, the badge shows Offline and it reconnects after 5 s. A new tenant starts a new stream.
 

@@ -19,7 +19,14 @@ import { newIdempotencyKey } from '../utils/idempotency';
 
 const SAMPLE = `+8801711000001,ACME,Sale ends tonight,camp-1
 +8801711000002,ACME,Sale ends tonight,camp-1
-+971501234567,ACME,Sale ends tonight,camp-1`;
++8801711000003,ACME,Sale ends tonight,camp-1
++8801811000004,ACME,Sale ends tonight,camp-1
++8801911000005,ACME,Sale ends tonight,camp-1
++971501234567,ACME,Sale ends tonight,camp-1
++971501234568,ACME,Sale ends tonight,camp-1
++8801711000006,ACME,Sale ends tonight,camp-1
++8801711000007,ACME,Sale ends tonight,camp-1
++971501234569,ACME,Sale ends tonight,camp-1`;
 
 /**
  * Up to 1,000 messages from a CSV file or pasted rows: to, from, text, client_ref.
@@ -61,6 +68,7 @@ export const BatchSendForm = () => {
           Rows (to, from, text, client_ref), up to {MAX_BATCH_ROWS}
         </Text>
         <FileButton
+          disabled={send.isPending}
           onChange={(file) => void handleFile(file)}
           accept=".csv,text/csv"
         >
@@ -69,6 +77,7 @@ export const BatchSendForm = () => {
               {...props}
               size="compact-sm"
               variant="default"
+              disabled={send.isPending}
               leftSection={<IconUpload size={14} />}
             >
               Load CSV file
@@ -79,6 +88,7 @@ export const BatchSendForm = () => {
       <Textarea
         value={csv}
         onChange={(event) => handleCsvChange(event.currentTarget.value)}
+        disabled={send.isPending}
         autosize
         minRows={4}
         maxRows={10}
