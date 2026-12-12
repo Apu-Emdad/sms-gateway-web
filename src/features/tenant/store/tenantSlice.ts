@@ -7,7 +7,7 @@ interface TenantState {
 
 const initialState: TenantState = { apiKey: TENANTS[0].apiKey };
 
-/** The tenant whose API key every request sends. */
+/** the tenant whose API key every request sends. */
 const tenantSlice = createSlice({
   name: 'tenant',
   initialState,

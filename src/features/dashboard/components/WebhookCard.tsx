@@ -16,13 +16,9 @@ import { ErrorState } from '@/shared/components/ui/ErrorState';
 import { balanceQuery, dashboardApi } from '../api/dashboardApi';
 import type { Balance } from '../types';
 
-// The mock carrier's webhook receiver, which logs each call
+// the mock carrier's webhook receiver, which logs each call
 const DEFAULT_CALLBACK_URL = 'http://localhost:5002/tenant-webhook';
 
-/**
- * The tenant's callback URL, read from GET /v1/balance. Shows whether webhooks are
- * on, and lets the tenant save a URL or turn webhooks off.
- */
 export const WebhookCard = () => {
   const { data, isPending, error, refetch } = useQuery(balanceQuery);
 
@@ -51,10 +47,6 @@ export const WebhookCard = () => {
   );
 };
 
-/**
- * The URL field starts with the saved URL, or the mock carrier's receiver when
- * webhooks are off. Turning webhooks off keeps the text, so it can be saved again.
- */
 const WebhookForm = ({ savedUrl }: { savedUrl: string | null }) => {
   const queryClient = useQueryClient();
   const [url, setUrl] = useState(savedUrl ?? DEFAULT_CALLBACK_URL);
@@ -63,7 +55,7 @@ const WebhookForm = ({ savedUrl }: { savedUrl: string | null }) => {
     mutationFn: dashboardApi.setCallbackUrl,
     onSuccess: (result) => {
       notifications.show({ color: 'green', message: result.message });
-      // The response has the new URL, so the cached balance is updated without a refetch
+      // the response has the new URL, so the cached balance is updated without a refetch
       queryClient.setQueryData<Balance>(
         balanceQuery.queryKey,
         (balance) =>
@@ -91,7 +83,7 @@ const WebhookForm = ({ savedUrl }: { savedUrl: string | null }) => {
           size="sm"
           onClick={() => save.mutate(url.trim())}
           loading={save.isPending && save.variables !== null}
-          // Also disabled while Turn off is saving, or when the URL is already saved
+          // also disabled while Turn off is saving, or when the URL is already saved
           disabled={!url.trim() || url.trim() === savedUrl || save.isPending}
         >
           Save

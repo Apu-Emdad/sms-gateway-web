@@ -1,6 +1,6 @@
 import type { MessageStatus } from '../types';
 
-/** In lifecycle order */
+/** in lifecycle order */
 export const MESSAGE_STATUSES: MessageStatus[] = [
   'ACCEPTED',
   'QUEUED',

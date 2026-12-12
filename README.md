@@ -1,8 +1,8 @@
 # SMS Gateway Dashboard (React + NestJS API)
 
-[![CI](https://github.com/Apu-Emdad/sms-gateway-react-nest/actions/workflows/ci.yml/badge.svg)](https://github.com/Apu-Emdad/sms-gateway-react-nest/actions/workflows/ci.yml)
+[![CI](https://github.com/Apu-Emdad/sms-gateway-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Apu-Emdad/sms-gateway-web/actions/workflows/ci.yml)
 
-An internal dashboard for the SMS gateway. It runs against the NestJS API in [sms-gateway-nest-backend](https://github.com/Apu-Emdad/sms-gateway-nest-backend), so field names are camelCase, as that API returns them. Built from [react-starter-pack](https://github.com/Apu-Emdad/react-starter-pack).
+An internal dashboard for the SMS gateway. It runs against the NestJS API in [sms-gateway-api](https://github.com/Apu-Emdad/sms-gateway-api), so field names are camelCase, as that API returns them.
 
 ## Features
 
@@ -34,18 +34,24 @@ One page, with these cards:
 | Forms        | React Hook Form, Zod                             |
 | Tooling      | Yarn 4, oxlint, Prettier, GitHub Actions, Docker |
 
-## Run it
+## Quick setup
 
 Start the backend first (API on `http://localhost:5000`, worker and mock carrier). See its README. Its `WEB_ORIGIN` must be `http://localhost:5001` (the default), or the browser blocks the requests.
 
-**With Docker:**
+You only need Docker:
 
 ```bash
 cp .env.example .env
 docker compose up --build
 ```
 
-**For development:**
+Open `http://localhost:5001`. The Docker image is built with `VITE_API_URL` from `.env`, so run `docker compose up --build` again after changing it.
+
+**To watch a load test:** open the dashboard, run `yarn load-test` in the backend and pick a tenant.
+
+## Development
+
+Start the backend first, as above.
 
 ```bash
 nvm use
@@ -55,7 +61,7 @@ cp .env.example .env
 yarn dev
 ```
 
-Open `http://localhost:5001`. More detail is in [docs/local-setup.md](docs/local-setup.md).
+Open `http://localhost:5001`. `yarn dev` and Docker both use this port, so run only one of them.
 
 ## Scripts
 
@@ -68,10 +74,5 @@ Open `http://localhost:5001`. More detail is in [docs/local-setup.md](docs/local
 | `yarn typecheck`    | Type-check the project            |
 | `yarn format`       | Format the code with Prettier     |
 | `yarn format:check` | Check the formatting              |
-
-## Notes
-
-- **No tests:** the frontend has no automated tests on purpose. The backend has the test suite.
-- **Batch price:** the API has no batch quote, so the total price shows after the batch is accepted.
 
 More about the code layout is in [docs/architecture.md](docs/architecture.md).

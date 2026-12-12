@@ -24,11 +24,6 @@ const DEFAULT_VALUES: SendMessageValues = {
   client_ref: '',
 };
 
-/**
- * One test SMS. The price preview comes from POST /v1/messages/quote while typing.
- * The same Idempotency-Key is kept until a send succeeds, so a double click or a
- * retry after an error never sends twice.
- */
 export const SingleSendForm = () => {
   const queryClient = useQueryClient();
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
@@ -47,16 +42,16 @@ export const SingleSendForm = () => {
   const form = useForm<SendMessageValues>({
     resolver: zodResolver(sendMessageSchema),
     defaultValues: DEFAULT_VALUES,
-    // Every input is disabled while the message is being sent
+    // every input is disabled while the message is being sent
     disabled: send.isPending,
   });
 
   const [to, text] = useWatch({ control: form.control, name: ['to', 'text'] });
-  // Strings, not an object: a new object each render would restart the debounce forever
+  // strings, not an object: a new object each render would restart the debounce forever
   const [quoteTo] = useDebouncedValue(to, 300);
   const [quoteText] = useDebouncedValue(text, 300);
   const quoteInput = { to: quoteTo, text: quoteText };
-  // Same number rule as the form
+  // same number rule as the form
   const canQuote =
     sendMessageSchema.shape.to.safeParse(quoteTo).success &&
     quoteText.length > 0;

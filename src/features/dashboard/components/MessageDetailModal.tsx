@@ -19,7 +19,7 @@ interface Props {
   onClose: () => void;
 }
 
-/** One message with its full event history, oldest event first. Open while a uid is set. */
+/** one message with its full event history, oldest event first. Open while a uid is set. */
 export const MessageDetailModal = ({ uid, onClose }: Props) => {
   return (
     <Modal

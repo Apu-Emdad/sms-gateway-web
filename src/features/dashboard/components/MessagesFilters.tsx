@@ -52,11 +52,11 @@ export const MessagesFilters = ({ filters, setFilters }: Props) => {
   };
 
   const handleRefresh = () => {
-    // A client ref still waiting to apply would bring the old filter back
+    // a client ref still waiting to apply would bring the old filter back
     applyClientRef.cancel();
     setClientRefText('');
     setFilters(EMPTY_FILTERS);
-    // Refetches only when the filters were already empty; otherwise the new filters load the list.
+    // refetches only when the filters were already empty; otherwise the new filters load the list.
     void queryClient.refetchQueries({
       queryKey: ['messages', EMPTY_FILTERS],
       exact: true,

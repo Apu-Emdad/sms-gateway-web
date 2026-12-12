@@ -15,10 +15,6 @@ import type {
 
 const IDEMPOTENCY_HEADER = 'Idempotency-Key';
 
-/**
- * The API filters on created time with from <= createdAt < to, so "to" is the
- * start of the day after the picked day. An empty value means no filter.
- */
 const toDateRange = (from: string, to: string) => ({
   from: from ? dayjs(from).startOf('day').toISOString() : '',
   to: to ? dayjs(to).add(1, 'day').startOf('day').toISOString() : '',
@@ -79,13 +75,13 @@ export const dashboardApi = {
     ).data,
 };
 
-/** Shared by the counts and the webhook card, so both read one cached request. */
+/** shared by the counts and the webhook card, so both read one cached request. */
 export const balanceQuery = queryOptions({
   queryKey: ['balance'],
   queryFn: dashboardApi.getBalance,
 });
 
-/** After a send or a status change: the counts and the message list are out of date. */
+/** after a send or a status change: the counts and the message list are out of date. */
 export const refreshBalanceAndMessages = (queryClient: QueryClient) => {
   void queryClient.invalidateQueries({ queryKey: balanceQuery.queryKey });
   void queryClient.invalidateQueries({ queryKey: ['messages'] });

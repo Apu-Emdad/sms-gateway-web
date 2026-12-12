@@ -8,7 +8,7 @@ const BADGE: Record<StreamConnection, { color: string; label: string }> = {
   offline: { color: 'red', label: 'Offline' },
 };
 
-// The live stream's state, shown in the header
+// the live stream's state, shown in the header
 export const LiveBadge = () => {
   const connection = useAppSelector((state) => state.stream.connection);
   const { color, label } = BADGE[connection];

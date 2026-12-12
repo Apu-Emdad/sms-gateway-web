@@ -2,13 +2,34 @@
 
 ## Folders
 
-| Folder                | What it holds                                                                |
-| --------------------- | ---------------------------------------------------------------------------- |
-| `app/`                | The app shell: providers, the Redux store, the layout and the header         |
-| `features/dashboard/` | The dashboard page, its cards, the API calls, the live stream and the types  |
-| `features/tenant/`    | The tenant picker and the slice that holds the chosen API key                |
-| `shared/`             | Code used by more than one feature: the Axios client, UI states, form fields |
-| `theme/`              | The Mantine theme and global CSS                                             |
+```
+src/
+  main.tsx                  # entry point
+  app/                      # the app shell
+    App.tsx                 # puts the providers, layout and dashboard together
+    layout/                 # page layout and header
+    providers/              # data fetching (TanStack Query) and theme setup
+    store/                  # the Redux store
+  features/
+    dashboard/              # the one page of the app
+      pages/                # the dashboard page
+      components/           # cards, forms, filters, message detail
+      api/                  # calls to the gateway API
+      hooks/                # the live stream
+      store/                # live feed state
+      schemas/              # form rules (Zod)
+      utils/                # CSV reading, idempotency key, status helpers
+      types.ts              # types of the API data
+    tenant/                 # the tenant picker
+      components/           # the picker
+      store/                # the chosen API key
+  shared/                   # used by more than one feature
+    api/                    # the Axios client
+    components/ui/          # table, form fields, loading, empty and error states
+    constants/              # the two seed tenants
+    utils/                  # formatting
+  theme/                    # Mantine theme and global CSS
+```
 
 - `shared/` never imports from `features/`, and features don't import each other. `app/` puts them together.
 - A component used by one feature stays in that feature's `components/`.
@@ -34,7 +55,3 @@
 - **Single:** React Hook Form with a Zod schema that copies the API's rules. The quote is fetched 300 ms after typing stops.
 - **Batch:** the CSV is parsed in the browser (quoted fields may hold commas). Rows with a missing field are listed before sending; the API checks every field again.
 - **Idempotency:** each form keeps one `Idempotency-Key` until a send succeeds, so a double click or a retry after an error never sends twice. Changing a batch makes a new key.
-
-## Field names
-
-The NestJS API returns camelCase (`clientRef`, `openingBalance`). Request bodies and query params use the API's snake_case names (`client_ref`). All types are in `features/dashboard/types.ts`.

@@ -8,7 +8,7 @@ import { MESSAGE_STATUSES, STATUS_LABEL } from '../utils/status';
 
 const BALANCE_STYLE = { background: 'var(--app-gradient)', color: '#fff' };
 
-/** The tenant's balance and a count of its messages in each status. */
+/** the tenant's balance and a count of its messages in each status. */
 export const StatCards = () => {
   const { data, isPending, error, refetch } = useQuery(balanceQuery);
 

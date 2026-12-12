@@ -9,10 +9,6 @@ const OPTIONS = TENANTS.map((tenant) => ({
   label: `${tenant.name} · ${tenant.apiKey}`,
 }));
 
-/**
- * Chooses whose API key is sent. The API only shows the caller's own data,
- * so this is also the dashboard's tenant filter.
- */
 export const TenantPicker = () => {
   const apiKey = useAppSelector((state) => state.tenant.apiKey);
   const dispatch = useAppDispatch();
@@ -21,7 +17,7 @@ export const TenantPicker = () => {
   const handleChange = (value: string | null) => {
     if (!value || value === apiKey) return;
     dispatch(setTenant(value as TenantApiKey));
-    // Cached data belongs to the old tenant
+    // cached data belongs to the old tenant
     queryClient.removeQueries();
   };
 

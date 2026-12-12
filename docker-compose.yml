@@ -6,7 +6,7 @@ services:
       context: .
       target: runtime
       args:
-        # Baked into the build: the address the browser uses to reach the API
+        # baked into the build: the address the browser uses to reach the API
         VITE_API_URL: ${VITE_API_URL:-http://localhost:5000}
     image: sms-gateway-react-nest-web
     container_name: sms-gateway-react-nest-web

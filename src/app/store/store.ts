@@ -19,7 +19,7 @@ const rootReducer = combineReducers({
   stream: streamReducer,
 });
 
-/** Saves the chosen tenant in localStorage, so a page reload keeps it. */
+/** saves the chosen tenant in localStorage, so a page reload keeps it. */
 const persistedReducer = persistReducer(
   { key: 'root', storage, whitelist: ['tenant'] },
   rootReducer,

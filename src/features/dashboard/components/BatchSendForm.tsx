@@ -28,14 +28,10 @@ const SAMPLE = `+8801711000001,ACME,Sale ends tonight,camp-1
 +8801711000007,ACME,Sale ends tonight,camp-1
 +971501234569,ACME,Sale ends tonight,camp-1`;
 
-/**
- * Up to 1,000 messages from a CSV file or pasted rows: to, from, text, client_ref.
- * All or nothing: the API rejects the whole batch when one row is bad.
- */
 export const BatchSendForm = () => {
   const queryClient = useQueryClient();
   const [idempotencyKey, setIdempotencyKey] = useState(newIdempotencyKey);
-  // Parsed when the text changes, not on every render
+  // parsed when the text changes, not on every render
   const [csv, setCsv] = useState(SAMPLE);
   const [{ messages, errors }, setParsed] = useState(() =>
     parseBatchCsv(SAMPLE),
@@ -53,7 +49,7 @@ export const BatchSendForm = () => {
   const handleCsvChange = (value: string) => {
     setCsv(value);
     setParsed(parseBatchCsv(value));
-    // A changed batch is a new request
+    // a changed batch is a new request
     setIdempotencyKey(newIdempotencyKey());
     send.reset();
   };

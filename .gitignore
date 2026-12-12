@@ -20,3 +20,6 @@ coverage/
 
 .vite/
 .DS_Store
+
+# Claude Code
+.claude/

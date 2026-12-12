@@ -1,4 +1,4 @@
-/** Shape of every API response, success or error. */
+/** shape of every API response, success or error. */
 export interface Result<T = unknown> {
   status: number;
   message: string;

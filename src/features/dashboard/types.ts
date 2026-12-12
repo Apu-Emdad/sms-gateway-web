@@ -1,4 +1,4 @@
-/** Field names are camelCase, as the NestJS API returns them. */
+/** field names are camelCase, as the NestJS API returns them. */
 
 export type MessageStatus =
   | 'ACCEPTED'
@@ -85,7 +85,7 @@ export interface SendMessageBody {
   client_ref?: string;
 }
 
-/** One live status change from GET /v1/stream */
+/** one live status change from GET /v1/stream */
 export interface StatusChange {
   uid: string;
   to: string;
@@ -97,7 +97,7 @@ export interface StatusChange {
 export interface MessagesFiltersState {
   status: MessageStatus | '';
   client_ref: string;
-  /** Picked days, YYYY-MM-DD */
+  /** picked days, YYYY-MM-DD */
   from: string;
   to: string;
   page: number;

@@ -1,10 +1,10 @@
 import { Alert, List } from '@mantine/core';
 import { getErrorDetails, getErrorMessage } from '@/shared/api/interceptor';
 
-// A batch can fail on hundreds of rows; the first few are enough to fix it
+// a batch can fail on hundreds of rows; the first few are enough to fix it
 const MAX_DETAILS = 5;
 
-/** A failed request: the API's message, with its first validation errors listed under it. */
+/** a failed request: the API's message, with its first validation errors listed under it. */
 export const ApiErrorAlert = ({ error }: { error: unknown }) => {
   if (!error) return null;
   const details = getErrorDetails(error).slice(0, MAX_DETAILS);
