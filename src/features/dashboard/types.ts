@@ -1,5 +1,3 @@
-/** field names are camelCase, as the NestJS API returns them. */
-
 export type MessageStatus =
   | 'ACCEPTED'
   | 'QUEUED'
@@ -50,7 +48,6 @@ export interface Balance {
   name: string;
   balance: number;
   openingBalance: number;
-  /** null when webhooks are off */
   callbackUrl: string | null;
   counts: Record<MessageStatus, number>;
 }
@@ -85,7 +82,6 @@ export interface SendMessageBody {
   client_ref?: string;
 }
 
-/** one live status change from GET /v1/stream */
 export interface StatusChange {
   uid: string;
   to: string;
@@ -97,7 +93,6 @@ export interface StatusChange {
 export interface MessagesFiltersState {
   status: MessageStatus | '';
   client_ref: string;
-  /** picked days, YYYY-MM-DD */
   from: string;
   to: string;
   page: number;

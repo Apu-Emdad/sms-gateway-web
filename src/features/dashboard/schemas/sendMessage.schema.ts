@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-/** same rules as the API, so most mistakes show before sending. */
 export const sendMessageSchema = z.object({
   to: z
     .string()

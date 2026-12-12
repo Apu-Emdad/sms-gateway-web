@@ -11,7 +11,7 @@ import {
 } from 'redux-persist';
 import storage from 'redux-persist/es/storage';
 import streamReducer from '@/features/dashboard/store/streamSlice';
-import tenantReducer from '@/features/tenant/store/tenantSlice';
+import tenantReducer from '@/shared/store/tenantSlice';
 import { configureInterceptor } from '@/shared/api/interceptor';
 
 const rootReducer = combineReducers({
@@ -19,7 +19,6 @@ const rootReducer = combineReducers({
   stream: streamReducer,
 });
 
-/** saves the chosen tenant in localStorage, so a page reload keeps it. */
 const persistedReducer = persistReducer(
   { key: 'root', storage, whitelist: ['tenant'] },
   rootReducer,

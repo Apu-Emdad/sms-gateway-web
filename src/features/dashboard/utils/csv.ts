@@ -2,7 +2,6 @@ import type { SendMessageBody } from '../types';
 
 export const MAX_BATCH_ROWS = 1000;
 
-/** splits one CSV line; a field in double quotes may hold commas, and "" is a quote. */
 const splitCsvLine = (line: string): string[] => {
   const fields: string[] = [];
   let field = '';

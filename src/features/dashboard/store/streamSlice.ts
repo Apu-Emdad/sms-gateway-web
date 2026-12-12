@@ -7,7 +7,6 @@ const MAX_EVENTS = 50;
 
 interface StreamState {
   connection: StreamConnection;
-  /** the latest change of each message, most recently updated first */
   events: StatusChange[];
 }
 

@@ -7,7 +7,7 @@ src/
   main.tsx                  # entry point
   app/                      # the app shell
     App.tsx                 # puts the providers, layout and dashboard together
-    layout/                 # page layout and header
+    layout/                 # page layout, header and tenant picker
     providers/              # data fetching (TanStack Query) and theme setup
     store/                  # the Redux store
   features/
@@ -20,13 +20,11 @@ src/
       schemas/              # form rules (Zod)
       utils/                # CSV reading, idempotency key, status helpers
       types.ts              # types of the API data
-    tenant/                 # the tenant picker
-      components/           # the picker
-      store/                # the chosen API key
   shared/                   # used by more than one feature
     api/                    # the Axios client
     components/ui/          # table, form fields, loading, empty and error states
     constants/              # the two seed tenants
+    store/                  # the chosen API key
     utils/                  # formatting
   theme/                    # Mantine theme and global CSS
 ```

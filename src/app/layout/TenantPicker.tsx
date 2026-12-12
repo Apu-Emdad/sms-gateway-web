@@ -2,7 +2,7 @@ import { Select } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
 import { TENANTS, type TenantApiKey } from '@/shared/constants/tenants';
-import { setTenant } from '../store/tenantSlice';
+import { setTenant } from '@/shared/store/tenantSlice';
 
 const OPTIONS = TENANTS.map((tenant) => ({
   value: tenant.apiKey,

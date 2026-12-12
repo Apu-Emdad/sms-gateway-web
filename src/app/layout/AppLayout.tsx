@@ -4,7 +4,6 @@ import { DashboardPage } from '@/features/dashboard/pages/DashboardPage';
 import { useStatusStream } from '@/features/dashboard/hooks/useStatusStream';
 import { Header } from './Header';
 
-/** one page: the header with the tenant picker, then the dashboard. */
 export const AppLayout = () => {
   const apiKey = useAppSelector((state) => state.tenant.apiKey);
   useStatusStream();
@@ -20,7 +19,6 @@ export const AppLayout = () => {
         <Header />
       </AppShell.Header>
       <AppShell.Main>
-        {/* a new tenant starts the page again: filters, forms and the open message reset */}
         <DashboardPage key={apiKey} />
       </AppShell.Main>
     </AppShell>

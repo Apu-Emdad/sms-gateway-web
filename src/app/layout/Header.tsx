@@ -1,6 +1,6 @@
 import { Group } from '@mantine/core';
 import { LiveBadge } from '@/features/dashboard/components/LiveBadge';
-import { TenantPicker } from '@/features/tenant/components/TenantPicker';
+import { TenantPicker } from '@/app/layout/TenantPicker';
 import { ColorSchemeToggle } from '@/shared/components/ui/ColorSchemeToggle';
 import { Logo } from '@/shared/components/ui/Logo';
 

@@ -19,7 +19,6 @@ interface Props {
   onClose: () => void;
 }
 
-/** one message with its full event history, oldest event first. Open while a uid is set. */
 export const MessageDetailModal = ({ uid, onClose }: Props) => {
   return (
     <Modal
@@ -28,7 +27,7 @@ export const MessageDetailModal = ({ uid, onClose }: Props) => {
       size="lg"
       title={
         <Text fw={600}>
-          Message{' '}
+          Message
           <Text span ff="monospace" fz={13} c="dimmed">
             {uid}
           </Text>
@@ -87,7 +86,7 @@ const MessageDetailBody = ({ uid }: { uid: string }) => {
             key={index}
             title={
               <Text size="sm" fw={500}>
-                {event.status}{' '}
+                {event.status}
                 <Text span size="xs" c="dimmed" fw={400}>
                   · {formatTime(event.at)}
                 </Text>

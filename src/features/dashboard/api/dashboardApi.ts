@@ -65,7 +65,6 @@ export const dashboardApi = {
       )
     ).data,
 
-  /** null turns webhooks off */
   setCallbackUrl: async (url: string | null) =>
     (
       await axios.put<Result<{ callbackUrl: string | null }>>(
@@ -75,13 +74,11 @@ export const dashboardApi = {
     ).data,
 };
 
-/** shared by the counts and the webhook card, so both read one cached request. */
 export const balanceQuery = queryOptions({
   queryKey: ['balance'],
   queryFn: dashboardApi.getBalance,
 });
 
-/** after a send or a status change: the counts and the message list are out of date. */
 export const refreshBalanceAndMessages = (queryClient: QueryClient) => {
   void queryClient.invalidateQueries({ queryKey: balanceQuery.queryKey });
   void queryClient.invalidateQueries({ queryKey: ['messages'] });

@@ -1,6 +1,5 @@
 import dayjs from 'dayjs';
 
-/** money is stored in minor units: 35 is 0.35 */
 export const formatMoney = (minor: number): string => {
   return (minor / 100).toLocaleString(undefined, {
     minimumFractionDigits: 2,

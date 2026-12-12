@@ -28,7 +28,6 @@ type Named<P> = Omit<
   name: string;
 };
 
-/** text inputs keep their value in the DOM, so typing doesn't re-render the form. */
 const useRegistered = (name: string) => {
   const {
     register,
@@ -61,7 +60,6 @@ const useControlled = (name: string) => {
   return { field, error: fieldState.error?.message };
 };
 
-/** called after the user (not the form) changes the value, e.g. to reset a dependent field. */
 export const FormSelect = ({
   name,
   onValueChange,
@@ -159,7 +157,6 @@ export const FormSwitch = ({ name, ...props }: Named<SwitchProps>) => {
   );
 };
 
-/** pass the radios as children: <FormRadioGroup name="plan"><Radio value="a" label="A" /></FormRadioGroup> */
 export const FormRadioGroup = ({
   name,
   children,

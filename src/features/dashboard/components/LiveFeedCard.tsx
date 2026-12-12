@@ -8,10 +8,8 @@ import { formatTime } from '@/shared/utils/format';
 import type { StatusChange } from '../types';
 import { StatusBadge } from './StatusBadge';
 
-// as long as "Your OTP is 001000"
 const MAX_TEXT_CHARS = 18;
 
-/** the latest status of each message, as it changes, from the live stream. */
 export const LiveFeedCard = ({
   onSelect,
 }: {
