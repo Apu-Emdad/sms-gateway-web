@@ -57,6 +57,8 @@ const getTableHeaders = ({
           component="button"
           ff="monospace"
           fz={12}
+          ta="left"
+          style={{ overflowWrap: 'anywhere' }}
           onClick={() => onSelect(event.uid)}
         >
           {event.uid}
@@ -66,7 +68,7 @@ const getTableHeaders = ({
     {
       label: 'To',
       render: (event) => (
-        <Text size="xs" style={{ whiteSpace: 'nowrap' }}>
+        <Text size="xs" style={{ overflowWrap: 'anywhere' }}>
           {event.to}
         </Text>
       ),
@@ -74,7 +76,7 @@ const getTableHeaders = ({
     {
       label: 'Text',
       render: (event) => (
-        <Text size="xs" title={event.text} style={{ whiteSpace: 'nowrap' }}>
+        <Text size="xs" title={event.text} style={{ overflowWrap: 'anywhere' }}>
           {event.text.length > MAX_TEXT_CHARS
             ? `${event.text.slice(0, MAX_TEXT_CHARS)}…`
             : event.text}

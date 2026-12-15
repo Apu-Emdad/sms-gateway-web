@@ -21,14 +21,14 @@ export const DashboardPage = () => {
       <StatCards />
 
       <Grid gap="md">
-        <Grid.Col span={{ base: 12, lg: 8 }}>
+        <Grid.Col span={{ base: 12, lg: 7 }}>
           <Stack gap="md">
             <SendCard />
             <MessagesCard onSelect={setSelectedUid} />
           </Stack>
         </Grid.Col>
 
-        <Grid.Col span={{ base: 12, lg: 4 }}>
+        <Grid.Col span={{ base: 12, lg: 5 }}>
           <Stack gap="md">
             <LiveFeedCard onSelect={setSelectedUid} />
             <WebhookCard />
